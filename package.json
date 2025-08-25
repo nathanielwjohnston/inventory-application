@@ -1,0 +1,26 @@
+{
+  "name": "inventory-application",
+  "version": "1.0.0",
+  "description": "Management application to track inventory items in an imaginary car parts store.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nathanielwjohnston/inventory-application.git"
+  },
+  "author": "Nathaniel Johnston",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/nathanielwjohnston/inventory-application/issues"
+  },
+  "homepage": "https://github.com/nathanielwjohnston/inventory-application#readme",
+  "dependencies": {
+    "dotenv": "^17.2.1",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-validator": "^7.2.1",
+    "pg": "^8.16.3"
+  }
+}
