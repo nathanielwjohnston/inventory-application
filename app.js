@@ -4,7 +4,7 @@ const app = express();
 const path = require("path");
 const indexRouter = require("./routes/indexRouter");
 const categoriesRouter = require("./routes/categoriesRouter");
-//const itemsRouter = require("./routes/itemsRouter");
+const partsRouter = require("./routes/partsRouter");
 
 app.use(express.static("public"));
 app.set("views", path.join(__dirname, "views"));
@@ -13,7 +13,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/", indexRouter);
 app.use("/categories", categoriesRouter);
-//app.use("/items", itemsRouter);
+app.use("/parts", partsRouter);
 
 const port = process.env.PORT || 8080;
 

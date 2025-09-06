@@ -1,5 +1,10 @@
 const pool = require("./pool");
 
+// Categories
+
+// TODO (?): Possibly search with id for category instead of name
+// I am going to implement id searching from the start with parts
+
 async function getCategories() {
   const { rows } = await pool.query("SELECT name FROM categories");
   const categories = rows.map((row) => {
@@ -66,13 +71,19 @@ async function getPartsByCategory(categoryName) {
   return parts;
 }
 
-// Category queries will largely be done with the unique
-// category name so as to make urls simpler and reduce
-// db calls to get ids.
+// Parts
+
+async function getPart(id) {}
+async function insertPart(newPartReference, price, category_id) {}
+async function updatePart(id, newPartName) {}
 
 module.exports = {
   getCategories,
   insertCategory,
   updateCategory,
   getPartsByCategory,
+
+  getPart,
+  insertPart,
+  updatePart,
 };
