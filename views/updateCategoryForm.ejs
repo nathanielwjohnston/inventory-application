@@ -1,0 +1,25 @@
+<form action="/categories/update" method="post">
+  <label for="categoryUpdate">Choose a category:</label>
+  <select name="categoryUpdate" id="categoryUpdate">
+    <% data.categories.forEach(function(currentCategory) { %> <% if
+    (currentCategory.name === data.category) { %>
+    <option value="<%= currentCategory.name %>" selected>
+      <%= currentCategory.name %>
+    </option>
+    <% } else { %>
+    <option value="<%= currentCategory %>"><%= currentCategory.name %></option>
+    <% } %> <% }); %>
+  </select>
+  <label for="updatedName">New category name:</label>
+  <% if (data.category) { %>
+  <input
+    type="text"
+    value="<%= data.category %>"
+    name="updatedName"
+    id="updatedName"
+  />
+  <% } else { %>
+  <input type="text" name="updatedName" id="updatedName" />
+  <% } %>
+  <button type="submit">Update Name</button>
+</form>
