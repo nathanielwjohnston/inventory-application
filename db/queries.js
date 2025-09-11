@@ -73,9 +73,102 @@ async function getPartsByCategory(categoryName) {
 
 // Parts
 
-async function getPart(id) {}
-async function insertPart(newPartReference, price, category_id) {}
-async function updatePart(id, newPartName) {}
+async function getPart(id) {
+  const { rows } = await pool.query(
+    `
+    SELECT p.reference_number, p.price, cm.name AS car_make FROM parts AS p
+    LEFT JOIN part_car_makes AS pcm ON p.id=pcm.part_id
+    LEFT JOIN car_makes AS cm ON pcm.car_make_id=cm.id
+    WHERE p.id=$1
+    `,
+    [id]
+  );
+
+  const part = {};
+  rows.forEach((row, index) => {
+    if (index === 0) {
+      part.ref = row.reference_number;
+      part.price = row.price;
+      part.car_makes = [];
+    }
+
+    part.car_makes.push(row.car_make);
+  });
+
+  return part;
+}
+
+async function insertPartCarMakes(partId, makeIds) {
+  const values = [];
+  const placeholders = makeIds
+    .map((id, index) => {
+      values.push(partId, id);
+      const param = index * 2;
+      return `($${param + 1}, $${param + 2})`;
+    })
+    .join(", ");
+
+  const addMakeQuery = `INSERT INTO part_car_makes (part_id, car_make_id) VALUES ${placeholders}`;
+
+  await pool.query(addMakeQuery, values);
+}
+
+// I think this and update works
+async function insertPart(newReferenceNumber, categoryId, price, carMakeIds) {
+  await pool.query(
+    "INSERT INTO parts (reference_number, category_id, price) VALUES ($1, $2, $3)",
+    [newReferenceNumber, categoryId, price]
+  );
+
+  const { rows: ids } = await pool.query(
+    "SELECT id FROM parts WHERE reference_number = $1",
+    [newReferenceNumber]
+  );
+
+  const newPartId = ids[0].id;
+
+  await insertPartCarMakes(newPartId, carMakeIds);
+}
+
+async function updatePart(
+  id,
+  newReferenceNumber,
+  newCategoryId,
+  newPrice,
+  newMakeIds
+) {
+  console.log("test");
+  await pool.query(
+    "UPDATE parts SET reference_number = $1, category_id = $2, price = $3 WHERE id = $4",
+    [newReferenceNumber, newCategoryId, newPrice, id]
+  );
+
+  const { rows: idRows } = await pool.query(
+    "SELECT car_make_id FROM part_car_makes WHERE part_id = $1",
+    [id]
+  );
+
+  const currentMakeIds = idRows.map((id) => id.car_make_id);
+  const makesToRemove = currentMakeIds.filter((id) => !newMakeIds.includes(id));
+  const makesToAdd = newMakeIds.filter((id) => !currentMakeIds.includes(id));
+
+  if (makesToAdd.length > 0) await insertPartCarMakes(id, makesToAdd);
+
+  const values = [id];
+  const placeholders = makesToRemove
+    .map((makeId, index) => {
+      values.push(makeId);
+      const param = index + 2; // Starts at 0 index, but needs to be $2 etc.
+      return `car_make_id = $${param}`;
+    })
+    .join(" OR ");
+
+  if (placeholders)
+    await pool.query(
+      `DELETE FROM part_car_makes WHERE part_id = $1 AND (${placeholders})`,
+      values
+    );
+}
 
 module.exports = {
   getCategories,
