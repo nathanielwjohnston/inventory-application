@@ -189,6 +189,11 @@ async function getParts() {
   return parts;
 }
 
+async function deletePart(partId) {
+  await pool.query("DELETE FROM parts WHERE id = $1", [partId]);
+  return;
+}
+
 // Makes
 
 async function getMakes() {
@@ -209,6 +214,7 @@ module.exports = {
   insertPart,
   updatePart,
   getParts,
+  deletePart,
 
   getMakes,
 };

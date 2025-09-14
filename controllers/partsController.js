@@ -117,10 +117,17 @@ async function partGet(req, res) {
   });
 }
 
+async function deletePart(req, res) {
+  const partId = req.params.id;
+  await db.deletePart(partId);
+  res.redirect("/");
+}
+
 module.exports = {
   newPartGet,
   newPartPost,
   updatePartGet,
   updatePartPost,
   partGet,
+  deletePart,
 };
