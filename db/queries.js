@@ -6,10 +6,10 @@ const pool = require("./pool");
 // I am going to implement id searching from the start with parts
 
 async function getCategories() {
-  const { rows } = await pool.query("SELECT name FROM categories");
+  const { rows } = await pool.query("SELECT name, id FROM categories");
   const categories = rows.map((row) => {
     const encodedName = encodeURIComponent(row.name);
-    return { name: row.name, link: `/categories/${encodedName}` };
+    return { name: row.name, id: row.id, link: `/categories/${encodedName}` };
   });
   return categories;
 }
@@ -36,7 +36,7 @@ async function getPartsByCategory(categoryName) {
 
   const { rows } = await pool.query(
     `
-    SELECT p.reference_number, p.price, cm.name AS car_make FROM parts AS p
+    SELECT p.id, p.reference_number, p.price, cm.name AS car_make FROM parts AS p
     LEFT JOIN part_car_makes AS pcm ON p.id=pcm.part_id
     LEFT JOIN car_makes AS cm ON pcm.car_make_id=cm.id
     WHERE p.category_id=$1
@@ -56,6 +56,7 @@ async function getPartsByCategory(categoryName) {
       // Reset
       currentPart = row.reference_number;
       part = {
+        id: row.id,
         ref: row.reference_number,
         price: row.price,
         car_makes: [],
@@ -76,7 +77,7 @@ async function getPartsByCategory(categoryName) {
 async function getPart(id) {
   const { rows } = await pool.query(
     `
-    SELECT p.reference_number, p.price, cm.name AS car_make FROM parts AS p
+    SELECT p.id, p.reference_number, p.price, p.category_id, cm.name AS car_make FROM parts AS p
     LEFT JOIN part_car_makes AS pcm ON p.id=pcm.part_id
     LEFT JOIN car_makes AS cm ON pcm.car_make_id=cm.id
     WHERE p.id=$1
@@ -87,8 +88,10 @@ async function getPart(id) {
   const part = {};
   rows.forEach((row, index) => {
     if (index === 0) {
+      part.id = row.id;
       part.ref = row.reference_number;
       part.price = row.price;
+      part.category = row.category_id;
       part.car_makes = [];
     }
 
@@ -127,7 +130,11 @@ async function insertPart(newReferenceNumber, categoryId, price, carMakeIds) {
 
   const newPartId = ids[0].id;
 
-  await insertPartCarMakes(newPartId, carMakeIds);
+  if (carMakeIds[0]) {
+    await insertPartCarMakes(newPartId, carMakeIds);
+  }
+
+  return newPartId;
 }
 
 async function updatePart(
@@ -137,7 +144,6 @@ async function updatePart(
   newPrice,
   newMakeIds
 ) {
-  console.log("test");
   await pool.query(
     "UPDATE parts SET reference_number = $1, category_id = $2, price = $3 WHERE id = $4",
     [newReferenceNumber, newCategoryId, newPrice, id]
@@ -170,6 +176,29 @@ async function updatePart(
     );
 }
 
+async function getParts() {
+  const { rows } = await pool.query("SELECT * FROM parts");
+  const parts = rows.map((row) => {
+    return {
+      id: row.id,
+      referenceNumber: row.reference_number,
+      categoryId: row.category_id,
+      price: row.price,
+    };
+  });
+  return parts;
+}
+
+// Makes
+
+async function getMakes() {
+  const { rows } = await pool.query("SELECT name, id FROM car_makes");
+  const makes = rows.map((row) => {
+    return { name: row.name, id: row.id };
+  });
+  return makes;
+}
+
 module.exports = {
   getCategories,
   insertCategory,
@@ -179,4 +208,7 @@ module.exports = {
   getPart,
   insertPart,
   updatePart,
+  getParts,
+
+  getMakes,
 };

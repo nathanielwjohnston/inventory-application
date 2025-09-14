@@ -1,0 +1,36 @@
+<form action="/parts/new" method="post">
+  <label for="partRef">New part reference:</label>
+  <input type="text" name="partRef" id="partRef" />
+  <label for="partPrice">New part price:</label>
+  <input
+    type="number"
+    step="any"
+    min="0"
+    max="999.99"
+    name="partPrice"
+    id="partPrice"
+  />
+  <label for="categorySelection">New part category:</label>
+  <select name="categorySelection" id="categorySelection">
+    <% data.categories.forEach(function(currentCategory) { %> <% if
+    (currentCategory.name === data.category) { %>
+    <option value="<%= currentCategory.id %>" selected>
+      <%= currentCategory.name %>
+    </option>
+    <% } else { %>
+    <option value="<%= currentCategory.id %>">
+      <%= currentCategory.name %>
+    </option>
+    <% } %> <% }) %>
+  </select>
+  <fieldset>
+    <legend>Select the car makes this part fits:</legend>
+    <% data.makes.forEach(function(make) { %>
+    <label>
+      <input type="checkbox" name="makes" value="<%= make.id %>" />
+      <%= make.name %>
+    </label>
+    <% }) %>
+  </fieldset>
+  <button type="submit">Add new part</button>
+</form>

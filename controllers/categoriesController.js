@@ -31,6 +31,8 @@ async function updateCategoryGet(req, res) {
 
   let data;
 
+  // TODO: should check if category actually exists
+
   if (req.query.category) {
     data = { categories, category: req.query.category };
   } else {

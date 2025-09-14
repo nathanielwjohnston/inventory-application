@@ -1,12 +1,15 @@
 <h2><%= data.category.name %></h2>
 <a href="<%= data.updateLink %>">Update Category</a>
 <% for (let part of data.parts) { %>
-<div class="part">
-  <h4><%= part.ref %></h4>
-  <% if (part.price) { %>
-  <span>Price: <%= part.price %></span>
-  <% } %> <% if (part.car_makes[0]) { %>
-  <span>Makes: <%= part.car_makes.join(", ") %></span>
-  <% } %>
-</div>
+<a href="/parts/<%= part.id %>">
+  <div class="part">
+    <h4><%= part.ref %></h4>
+    <% if (part.price) { %>
+    <span>Price: <%= part.price %></span>
+    <% } %> <% if (part.car_makes[0]) { %>
+    <span>Makes: <%= part.car_makes.join(", ") %></span>
+    <% } %>
+  </div>
+</a>
 <% } %>
+<a href="/parts/new?category=<%= data.category.name %>">Add item</a>

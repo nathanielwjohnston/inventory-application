@@ -1,0 +1,46 @@
+<form action="/parts/update" method="post">
+  <label for="referenceUpdate">Reference number:</label>
+  <input
+    type="text"
+    name="referenceUpdate"
+    id="referenceUpdate"
+    value="<%= data.part.ref %>"
+  />
+  <label for="priceUpdate">Price:</label>
+  <input
+    type="text"
+    name="priceUpdate"
+    id="priceUpdate"
+    value="<%= data.part.price %>"
+  />
+  <label for="categoryUpdate">Category:</label>
+  <select name="categoryUpdate" id="categoryUpdate">
+    <% data.categories.forEach(function(currentCategory) { %> <% if
+    (currentCategory.id === data.part.category) { %>
+    <option value="<%= data.part.category %>" selected>
+      <%= currentCategory.name %>
+    </option>
+    <% } else { %>
+    <option value="<%= currentCategory.id %>">
+      <%= currentCategory.name %>
+    </option>
+    <% } %> <% }); %>
+  </select>
+  <fieldset>
+    <legend>Select the car makes this part fits:</legend>
+    <% data.makes.forEach(function(make) { %> <% if
+    (data.part.car_makes.includes(make.name)) { %>
+    <label>
+      <input type="checkbox" name="makes" value="<%= make.id %>" checked />
+      <%= make.name %>
+    </label>
+    <% } else { %>
+    <label>
+      <input type="checkbox" name="makes" value="<%= make.id %>" />
+      <%= make.name %>
+    </label>
+    <% } %> <% }) %>
+  </fieldset>
+  <input type="hidden" name="partId" id="partId" value="<%= data.part.id %>" />
+  <button type="submit">Submit part</button>
+</form>

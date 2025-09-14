@@ -9,3 +9,5 @@ partsRouter.get("/update", partsController.updatePartGet);
 partsRouter.post("/update", partsController.updatePartPost);
 
 partsRouter.get("/:id", partsController.partGet);
+
+module.exports = partsRouter;
