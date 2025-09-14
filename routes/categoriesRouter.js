@@ -7,7 +7,6 @@ categoriesRouter.get("/", categoriesController.categoriesGet);
 categoriesRouter.get("/new", categoriesController.newCategoryGet);
 categoriesRouter.post("/new", categoriesController.newCategoryPost);
 
-// will i need query params or something to default the current category?
 categoriesRouter.get("/update", categoriesController.updateCategoryGet);
 categoriesRouter.post("/update", categoriesController.updateCategoryPost);
 
