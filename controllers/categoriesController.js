@@ -27,7 +27,10 @@ async function newCategoryPost(req, res) {
 }
 
 async function updateCategoryGet(req, res) {
-  const categories = await db.getCategories();
+  const initialCategories = await db.getCategories();
+  const categories = initialCategories.filter(
+    (category) => category.name !== "unspecified"
+  );
 
   let data;
 
@@ -88,6 +91,12 @@ async function categoryGet(req, res) {
   });
 }
 
+async function deleteCategory(req, res) {
+  const categoryId = req.params.id;
+  await db.deleteCategory(categoryId);
+  res.redirect("/");
+}
+
 module.exports = {
   categoriesGet,
   newCategoryGet,
@@ -95,4 +104,5 @@ module.exports = {
   updateCategoryGet,
   updateCategoryPost,
   categoryGet,
+  deleteCategory,
 };

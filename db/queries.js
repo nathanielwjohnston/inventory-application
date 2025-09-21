@@ -72,6 +72,11 @@ async function getPartsByCategory(categoryName) {
   return parts;
 }
 
+async function deleteCategory(categoryId) {
+  await pool.query("DELETE FROM categories WHERE id = $1", [categoryId]);
+  return;
+}
+
 // Parts
 
 async function getPart(id) {
@@ -209,6 +214,7 @@ module.exports = {
   insertCategory,
   updateCategory,
   getPartsByCategory,
+  deleteCategory,
 
   getPart,
   insertPart,

@@ -10,6 +10,8 @@ categoriesRouter.post("/new", categoriesController.newCategoryPost);
 categoriesRouter.get("/update", categoriesController.updateCategoryGet);
 categoriesRouter.post("/update", categoriesController.updateCategoryPost);
 
+categoriesRouter.post("/:id/delete", categoriesController.deleteCategory);
+
 categoriesRouter.get("/:category", categoriesController.categoryGet);
 
 module.exports = categoriesRouter;

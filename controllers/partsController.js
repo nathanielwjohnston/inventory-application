@@ -3,7 +3,10 @@ const db = require("../db/queries");
 async function newPartGet(req, res) {
   // TODO: Will eventually need to make it so that neither parts nor
   // categories can be duplicated
-  const categories = await db.getCategories();
+  const initialCategories = await db.getCategories();
+  const categories = initialCategories.filter(
+    (category) => category.name !== "unspecified"
+  );
   const makes = await db.getMakes();
 
   let category = req.query.category;
@@ -39,7 +42,10 @@ async function newPartPost(req, res) {
   res.redirect(`/parts/${partId}`);
 }
 async function updatePartGet(req, res) {
-  const categories = await db.getCategories();
+  const initialCategories = await db.getCategories();
+  const categories = initialCategories.filter(
+    (category) => category.name !== "unspecified"
+  );
   const makes = await db.getMakes();
 
   let data;
