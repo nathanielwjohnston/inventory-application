@@ -6,7 +6,9 @@ const pool = require("./pool");
 // I am going to implement id searching from the start with parts
 
 async function getCategories() {
-  const { rows } = await pool.query("SELECT name, id FROM categories");
+  const { rows } = await pool.query(
+    "SELECT name, id FROM categories ORDER BY name"
+  );
   const categories = rows.map((row) => {
     const encodedName = encodeURIComponent(row.name);
     return { name: row.name, id: row.id, link: `/categories/${encodedName}` };
@@ -39,7 +41,7 @@ async function getPartsByCategory(categoryName) {
     SELECT p.id, p.reference_number, p.price, cm.name AS car_make FROM parts AS p
     LEFT JOIN part_car_makes AS pcm ON p.id=pcm.part_id
     LEFT JOIN car_makes AS cm ON pcm.car_make_id=cm.id
-    WHERE p.category_id=$1
+    WHERE p.category_id=$1 ORDER BY p.reference_number
     `,
     [categoryId]
   );
@@ -182,7 +184,9 @@ async function updatePart(
 }
 
 async function getParts() {
-  const { rows } = await pool.query("SELECT * FROM parts");
+  const { rows } = await pool.query(
+    "SELECT * FROM parts ORDER BY reference_number"
+  );
   const parts = rows.map((row) => {
     return {
       id: row.id,
@@ -202,7 +206,9 @@ async function deletePart(partId) {
 // Makes
 
 async function getMakes() {
-  const { rows } = await pool.query("SELECT name, id FROM car_makes");
+  const { rows } = await pool.query(
+    "SELECT name, id FROM car_makes ORDER BY name"
+  );
   const makes = rows.map((row) => {
     return { name: row.name, id: row.id };
   });
