@@ -1,4 +1,5 @@
 const db = require("../db/queries");
+const CustomNotFoundError = require("../errors/CustomNotFoundError");
 
 async function categoriesGet(req, res) {
   const categories = await db.getCategories();
@@ -22,6 +23,7 @@ async function newCategoryPost(req, res) {
   const newCategoryName = req.body.categoryName;
 
   await db.insertCategory(newCategoryName);
+
   const encodedName = encodeURIComponent(newCategoryName);
   res.redirect(`/categories/${encodedName}`);
 }
@@ -34,7 +36,8 @@ async function updateCategoryGet(req, res) {
 
   let data;
 
-  // TODO: should check if category actually exists
+  // If category doesn't exist, all that happens is the option isn't picked
+  // as opposed to, say, throwing an error
 
   if (req.query.category) {
     data = { categories, category: req.query.category };
@@ -67,13 +70,7 @@ async function categoryGet(req, res) {
   );
 
   if (!category) {
-    res.render("template", {
-      page: "notFound",
-      title: "Page not found",
-      data: "",
-    });
-
-    return;
+    throw new CustomNotFoundError("Category not found");
   }
 
   const parts = await db.getPartsByCategory(category.name);
@@ -93,6 +90,15 @@ async function categoryGet(req, res) {
 
 async function deleteCategory(req, res) {
   const categoryId = req.params.id;
+
+  // Check category exists
+  const categories = await db.getCategories();
+  const category = categories.find((category) => category.id === categoryId);
+
+  if (!category) {
+    throw new CustomNotFoundError("Category not found");
+  }
+
   await db.deleteCategory(categoryId);
   res.redirect("/");
 }

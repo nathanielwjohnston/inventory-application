@@ -1,4 +1,5 @@
 const pool = require("./pool");
+const CustomNotFoundError = require("../errors/CustomNotFoundError");
 
 // Categories
 
@@ -92,6 +93,10 @@ async function getPart(id) {
     [id]
   );
 
+  if (!rows[0]) {
+    return;
+  }
+
   const part = {};
   rows.forEach((row, index) => {
     if (index === 0) {
@@ -151,10 +156,14 @@ async function updatePart(
   newPrice,
   newMakeIds
 ) {
-  await pool.query(
+  const { rowCount: updateCount } = await pool.query(
     "UPDATE parts SET reference_number = $1, category_id = $2, price = $3 WHERE id = $4",
     [newReferenceNumber, newCategoryId, newPrice, id]
   );
+
+  if (updateCount < 0) {
+    throw new CustomNotFoundError("No part to update");
+  }
 
   const { rows: idRows } = await pool.query(
     "SELECT car_make_id FROM part_car_makes WHERE part_id = $1",
