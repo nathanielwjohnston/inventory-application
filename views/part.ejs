@@ -2,7 +2,7 @@
 <a href="<%= data.updateLink %>">Update part</a>
 <span>Price: <%= data.part.price %></span>
 <% if (data.part.car_makes[0]) { %>
-<span>Makes: <%= data.part.car_makes.join(", ") %></span>
+<span>Makes: <%= data.part.car_makes.map(make => make.name).join(", ") %></span>
 <% } %>
 <form method="post" action="/parts/<%= data.part.id %>/delete">
   <button

@@ -1,6 +1,13 @@
+<%- include("partials/formErrors.ejs", {errors: data.errors}) %>
 <form action="/parts/new" method="post">
   <label for="partRef">New part reference:</label>
-  <input type="text" name="partRef" id="partRef" />
+  <input
+    type="text"
+    name="partRef"
+    id="partRef"
+    value="<%= data.values.referenceNumber %>"
+  />
+
   <label for="partPrice">New part price:</label>
   <input
     type="number"
@@ -9,11 +16,14 @@
     max="999.99"
     name="partPrice"
     id="partPrice"
+    value="<%= data.values.price %>"
   />
+
   <label for="categorySelection">New part category:</label>
   <select name="categorySelection" id="categorySelection">
     <% data.categories.forEach(function(currentCategory) { %> <% if
-    (currentCategory.name === data.category) { %>
+    (currentCategory.id === parseInt(data.values.categoryId) ||
+    currentCategory.name === data.category) { %>
     <option value="<%= currentCategory.id %>" selected>
       <%= currentCategory.name %>
     </option>
@@ -23,14 +33,22 @@
     </option>
     <% } %> <% }) %>
   </select>
+
   <fieldset>
     <legend>Select the car makes this part fits:</legend>
-    <% data.makes.forEach(function(make) { %>
+    <% data.makes.forEach(function(make) { %> <% if
+    (data.values.makeIds.includes(parseInt(make.id))) { %>
+    <label>
+      <input type="checkbox" name="makes" value="<%= make.id %>" checked />
+      <%= make.name %>
+    </label>
+    <% } else { %>
     <label>
       <input type="checkbox" name="makes" value="<%= make.id %>" />
       <%= make.name %>
     </label>
-    <% }) %>
+    <% } %> <% }) %>
   </fieldset>
+
   <button type="submit">Add new part</button>
 </form>

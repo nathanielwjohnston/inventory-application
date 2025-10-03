@@ -39,7 +39,7 @@ async function getPartsByCategory(categoryName) {
 
   const { rows } = await pool.query(
     `
-    SELECT p.id, p.reference_number, p.price, cm.name AS car_make FROM parts AS p
+    SELECT p.id, p.reference_number, p.price, cm.name AS car_make_name, cm.id AS car_make_id FROM parts AS p
     LEFT JOIN part_car_makes AS pcm ON p.id=pcm.part_id
     LEFT JOIN car_makes AS cm ON pcm.car_make_id=cm.id
     WHERE p.category_id=$1 ORDER BY p.reference_number
@@ -66,7 +66,8 @@ async function getPartsByCategory(categoryName) {
       };
     }
 
-    part.car_makes.push(row.car_make);
+    // TODO: Changed this and so need to make sure everywhere it is used is updated
+    part.car_makes.push({ id: row.car_make_id, name: row.car_make_name });
   });
 
   // Pushes the final part
@@ -85,7 +86,7 @@ async function deleteCategory(categoryId) {
 async function getPart(id) {
   const { rows } = await pool.query(
     `
-    SELECT p.id, p.reference_number, p.price, p.category_id, cm.name AS car_make FROM parts AS p
+    SELECT p.id, p.reference_number, p.price, p.category_id, cm.name AS car_make_name, cm.id AS car_make_id FROM parts AS p
     LEFT JOIN part_car_makes AS pcm ON p.id=pcm.part_id
     LEFT JOIN car_makes AS cm ON pcm.car_make_id=cm.id
     WHERE p.id=$1
@@ -107,7 +108,7 @@ async function getPart(id) {
       part.car_makes = [];
     }
 
-    part.car_makes.push(row.car_make);
+    part.car_makes.push({ id: row.car_make_id, name: row.car_make_name });
   });
 
   return part;

@@ -1,41 +1,120 @@
 const db = require("../db/queries");
+const { body, validationResult } = require("express-validator");
 const CustomNotFoundError = require("../errors/CustomNotFoundError");
+const { render } = require("ejs");
 
-// TODO: go over all error handling for both parts and categories
+// Values ensures that the parts of the form filled in persists across the reload
+async function renderPartForm(req, res, newPart, values = {}, errors = []) {
+  const defaultValues = {
+    category: null,
+    referenceNumber: null,
+    chosenMakes: [],
+    makeIds: [],
+    price: 0,
+    partId: null,
+  };
 
-async function newPartGet(req, res) {
-  // TODO: Will eventually need to make it so that neither parts nor
-  // categories can be duplicated
+  values = { ...defaultValues, ...values };
+
   const initialCategories = await db.getCategories();
   const categories = initialCategories.filter(
-    (category) => category.name !== "unspecified"
+    (currentCategory) => currentCategory.name !== "unspecified"
   );
+
+  // If category passed from parent function
+  if (values.category) {
+    const foundCategory = categories.find((currentCategory) => {
+      if (
+        currentCategory.name === values.category.name ||
+        currentCategory.id == values.category.id
+      )
+        return true;
+      return false;
+    });
+
+    // If a category has been found that matches the name or id of the category passed in
+    if (foundCategory)
+      values.category = { name: foundCategory.name, id: foundCategory.id };
+  }
+
   const makes = await db.getMakes();
 
-  let category = req.query.category;
-  if (category) {
-    if (categories.includes(category)) {
-      data.category = category;
-    }
+  // If passed in as a whole object rather than just an id
+  if (values.chosenMakes.length > 0) {
+    // Fill out makeIds
+    values.chosenMakes.forEach((make) => values.makeIds.push(make.id));
+  }
+
+  let pageTitle;
+
+  if (newPart) {
+    values.formAction = "/parts/new";
+    pageTitle = "Add a part";
+  } else {
+    values.formAction = "/parts/update";
+    pageTitle = "Update a part";
   }
 
   res.render("template", {
-    page: "newPartForm",
-    title: "Add a part",
-    data: { categories, makes, category },
+    page: "partForm",
+    title: pageTitle,
+    data: { categories, makes, errors, values, newPart },
   });
 }
 
+async function newPartGet(req, res) {
+  let values = {};
+  let category = req.query.category;
+  if (category) values.category = { name: category };
+  await renderPartForm(req, res, true, values);
+}
+
+const createPartValidator = (fields) => [
+  // Part reference number
+  body("partReference")
+    .trim()
+    .notEmpty()
+    .withMessage("Part reference cannot be empty")
+    .isAlphanumeric()
+    .withMessage("Part reference must only contain letters and numbers")
+    .isLength({ min: 1, max: 20 })
+    .withMessage("Part reference must be between 1 and 20 characters"),
+  // Part price
+  body("partPrice")
+    .isFloat({ min: 0, max: 999.99 })
+    .withMessage("Part price must be at least 0 and no more than 999.99"),
+  // Part category
+  body("category"),
+  // Part car makes
+  body("carMakes"),
+];
+
 async function newPartPost(req, res) {
   const {
-    partRef: referenceNumber,
+    partReference: referenceNumber,
     partPrice: price,
-    categorySelection: categoryId,
+    category: categoryId,
     makes,
   } = req.body;
 
   // Always puts makeIds into an array
   const makeIds = [].concat(makes || []);
+
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return await renderPartForm(
+      req,
+      res,
+      true,
+      {
+        referenceNumber,
+        category: { id: categoryId },
+        price,
+        makeIds: makeIds.map((id) => parseInt(id)),
+      },
+      errors.array()
+    );
+  }
 
   const partId = await db.insertPart(
     referenceNumber,
@@ -46,13 +125,6 @@ async function newPartPost(req, res) {
   res.redirect(`/parts/${partId}`);
 }
 async function updatePartGet(req, res) {
-  const initialCategories = await db.getCategories();
-  const categories = initialCategories.filter(
-    (category) => category.name !== "unspecified"
-  );
-  const makes = await db.getMakes();
-
-  let data;
   let partId = req.query.part;
   // Only to let one part be updated, no switching between parts
 
@@ -66,22 +138,23 @@ async function updatePartGet(req, res) {
       throw new CustomNotFoundError("Not an recognised id");
     }
 
-    data = { categories, makes, part };
+    await renderPartForm(req, res, false, {
+      referenceNumber: part.ref,
+      category: { id: part.category },
+      chosenMakes: part.car_makes,
+      price: part.price,
+      partId: part.id,
+    });
   } else {
     throw new CustomNotFoundError("No recognised part");
   }
-
-  res.render("template", {
-    page: "updatePartForm",
-    title: "Update a part",
-    data: data,
-  });
 }
+
 async function updatePartPost(req, res) {
   const {
-    referenceUpdate: referenceNumber,
-    priceUpdate: price,
-    categoryUpdate: categoryId,
+    partReference: referenceNumber,
+    partPrice: price,
+    category: categoryId,
     makes,
     partId,
   } = req.body;
@@ -90,9 +163,25 @@ async function updatePartPost(req, res) {
   const makeArray = [].concat(makes || []);
   const makeIds = makeArray.map((makeId) => parseInt(makeId));
 
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return await renderPartForm(
+      req,
+      res,
+      false,
+      {
+        referenceNumber,
+        category: { id: categoryId },
+        price,
+        makeIds: makeIds.map((id) => parseInt(id)),
+      },
+      errors.array()
+    );
+  }
+
   // NOTE: ref earlier comment, technically this won't even come to pass with an incorrect id
   // in normal use due to any incorrect id being caught before being shown the form,
-  // however is checked anyway in queries.js
+  // however it is checked anyway in queries.js
 
   await db.updatePart(partId, referenceNumber, categoryId, price, makeIds);
 
@@ -113,6 +202,9 @@ async function partGet(req, res) {
   }
 
   const updateLink = `/parts/update?part=${partId}`;
+
+  // TODO: template now probably broken by changes to part query
+  // Same in categoryController probably for searching for part by category
 
   res.render("template", {
     page: "part",
@@ -141,11 +233,15 @@ async function deletePart(req, res) {
   res.redirect("/");
 }
 
+// Passed as an array as the validations are essentially middleware that runs first
+// The results of the validation is saved in req, which is in effect 'queried'
+// by validationResult
+
 module.exports = {
   newPartGet,
-  newPartPost,
+  newPartPost: [createPartValidator(), newPartPost],
   updatePartGet,
-  updatePartPost,
+  updatePartPost: [createPartValidator(), updatePartPost],
   partGet,
   deletePart,
 };

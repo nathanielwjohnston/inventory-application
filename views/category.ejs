@@ -17,7 +17,7 @@
     <% if (part.price) { %>
     <span>Price: <%= part.price %></span>
     <% } %> <% if (part.car_makes[0]) { %>
-    <span>Makes: <%= part.car_makes.join(", ") %></span>
+    <span>Makes: <%= part.car_makes.map(make => make.name).join(", ") %></span>
     <% } %>
   </div>
 </a>
