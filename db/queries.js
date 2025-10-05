@@ -8,7 +8,11 @@ const CustomNotFoundError = require("../errors/CustomNotFoundError");
 
 async function getCategories() {
   const { rows } = await pool.query(
-    "SELECT name, id FROM categories ORDER BY name"
+    `
+    SELECT name, id FROM categories ORDER BY 
+      CASE WHEN name = 'unspecified' THEN 0 ELSE 1 END,
+      name
+    `
   );
   const categories = rows.map((row) => {
     const encodedName = encodeURIComponent(row.name);

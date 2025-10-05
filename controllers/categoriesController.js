@@ -1,4 +1,5 @@
 const db = require("../db/queries");
+const { body, validationResult } = require("express-validator");
 const CustomNotFoundError = require("../errors/CustomNotFoundError");
 
 async function categoriesGet(req, res) {
@@ -15,18 +16,66 @@ async function newCategoryGet(req, res) {
   res.render("template", {
     page: "newCategoryForm",
     title: "Add a Category",
-    data: "",
+    data: { category: "", errors: [] },
   });
 }
 
+const validateNewCategory = [
+  body("categoryName")
+    .trim()
+    .notEmpty()
+    .withMessage("Category name cannot be empty")
+    .isAlpha(undefined, { ignore: " " })
+    .withMessage("Category must only contain letters")
+    .isLength({ min: 1, max: 20 })
+    .withMessage("Category must be between 1 and 20 characters")
+    .custom(async (category) => {
+      const categories = await db.getCategories();
+      const invalidCategory = categories.find(
+        (currentCategory) => currentCategory.name === category
+      );
+      if (invalidCategory) throw new Error("Category already exists");
+    }),
+];
+
 async function newCategoryPost(req, res) {
   const newCategoryName = req.body.categoryName;
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).render("template", {
+      page: "newCategoryForm",
+      title: "Add a Category",
+      data: { category: newCategoryName, errors: errors.array() },
+    });
+  }
 
   await db.insertCategory(newCategoryName);
 
   const encodedName = encodeURIComponent(newCategoryName);
   res.redirect(`/categories/${encodedName}`);
 }
+
+const validateCategoryUpdate = [
+  body("categoryUpdate"),
+  body("updatedName")
+    .trim()
+    .notEmpty()
+    .withMessage("Category name cannot be empty")
+    .isAlpha(undefined, { ignore: " " })
+    .withMessage("Category must only contain letters")
+    .isLength({ min: 1, max: 20 })
+    .withMessage("Category must be between 1 and 20 characters")
+    .custom(async (category, { req }) => {
+      if (category === req.body.categoryUpdate) {
+        throw new Error("This is the same name");
+      }
+      const categories = await db.getCategories();
+      const invalidCategory = categories.find(
+        (currentCategory) => currentCategory.name === category
+      );
+      if (invalidCategory) throw new Error("Category already exists");
+    }),
+];
 
 async function updateCategoryGet(req, res) {
   const initialCategories = await db.getCategories();
@@ -48,13 +97,32 @@ async function updateCategoryGet(req, res) {
   res.render("template", {
     page: "updateCategoryForm",
     title: "Update a category",
-    data: data,
+    data: { ...data, newCategory: "", errors: [] },
   });
 }
 
 async function updateCategoryPost(req, res) {
+  const initialCategories = await db.getCategories();
+  const categories = initialCategories.filter(
+    (category) => category.name !== "unspecified"
+  );
+
   const currentCategoryName = req.body.categoryUpdate;
   const newCategoryName = req.body.updatedName;
+
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).render("template", {
+      page: "updateCategoryForm",
+      title: "Update a category",
+      data: {
+        categories,
+        category: currentCategoryName,
+        newCategory: newCategoryName,
+        errors: errors.array(),
+      },
+    });
+  }
 
   await db.updateCategory(newCategoryName, currentCategoryName);
   const encodedName = encodeURIComponent(newCategoryName);
@@ -106,9 +174,9 @@ async function deleteCategory(req, res) {
 module.exports = {
   categoriesGet,
   newCategoryGet,
-  newCategoryPost,
+  newCategoryPost: [validateNewCategory, newCategoryPost],
   updateCategoryGet,
-  updateCategoryPost,
+  updateCategoryPost: [validateCategoryUpdate, updateCategoryPost],
   categoryGet,
   deleteCategory,
 };

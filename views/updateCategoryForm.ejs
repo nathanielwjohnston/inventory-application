@@ -1,3 +1,4 @@
+<%- include("partials/formErrors.ejs", {errors: data.errors}) %>
 <form action="/categories/update" method="post">
   <label for="categoryUpdate">Choose a category:</label>
   <select name="categoryUpdate" id="categoryUpdate">
@@ -11,7 +12,14 @@
     <% } %> <% }); %>
   </select>
   <label for="updatedName">New category name:</label>
-  <% if (data.category) { %>
+  <% if (data.newCategory !== "") { %>
+  <input
+    type="text"
+    value="<%= data.newCategory %>"
+    name="updatedName"
+    id="updatedName"
+  />
+  <% } else if (data.category) { %>
   <input
     type="text"
     value="<%= data.category %>"

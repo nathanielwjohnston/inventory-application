@@ -69,7 +69,7 @@ async function newPartGet(req, res) {
   await renderPartForm(req, res, true, values);
 }
 
-const createPartValidator = (fields) => [
+const createPartValidator = () => [
   // Part reference number
   body("partReference")
     .trim()
@@ -78,7 +78,25 @@ const createPartValidator = (fields) => [
     .isAlphanumeric()
     .withMessage("Part reference must only contain letters and numbers")
     .isLength({ min: 1, max: 20 })
-    .withMessage("Part reference must be between 1 and 20 characters"),
+    .withMessage("Part reference must be between 1 and 20 characters")
+    .custom(async (refNum, { req }) => {
+      const id = req.body.partId;
+      // If updating - no id passed when creating new part
+      if (id) {
+        const part = await db.getPart(id);
+        // If the ref has not changed. This prevents the same ref being
+        // invalidated later on
+        if (part.ref === refNum) {
+          return true;
+        }
+      }
+
+      const parts = await db.getParts();
+      const invalidRef = parts.find(
+        (currentPart) => currentPart.referenceNumber === refNum
+      );
+      if (invalidRef) throw new Error("Part already exists");
+    }),
   // Part price
   body("partPrice")
     .isFloat({ min: 0, max: 999.99 })
@@ -174,6 +192,7 @@ async function updatePartPost(req, res) {
         category: { id: categoryId },
         price,
         makeIds: makeIds.map((id) => parseInt(id)),
+        partId,
       },
       errors.array()
     );
