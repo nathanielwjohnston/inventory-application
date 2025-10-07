@@ -1,11 +1,13 @@
 <%- include("partials/formErrors.ejs", {errors: data.errors}) %>
-<form action="/categories/new" method="post">
-  <label for="categoryName">New category name:</label>
-  <input
-    type="text"
-    name="categoryName"
-    id="categoryName"
-    value="<%= data.category %>"
-  />
-  <button type="submit">Add new category</button>
-</form>
+<div class="new-category-form">
+  <form action="/categories/new" method="post">
+    <label for="categoryName">New category name:</label>
+    <input
+      type="text"
+      name="categoryName"
+      id="categoryName"
+      value="<%= data.category %>"
+    />
+    <button type="submit">Add new category</button>
+  </form>
+</div>

@@ -1,8 +1,11 @@
 <!-- views/partials/errors.ejs -->
 <% if (errors.length > 0) {%>
-<ul>
-  <% errors.forEach(function(error) { %>
-  <li><%= error.msg %></li>
-  <% }); %>
-</ul>
+<div class="form-error-container">
+  <ul class="form-error-list">
+    <h2>You have issues with your input</h2>
+    <% errors.forEach(function(error) { %>
+    <li class="form-error"><%= error.msg %></li>
+    <% }); %>
+  </ul>
+</div>
 <% } %>

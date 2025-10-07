@@ -1,0 +1,212 @@
+.home {
+  padding: 2em;
+}
+
+/* Navbar */
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 2em;
+}
+
+nav a {
+  border: 1px solid;
+  padding: 1.5em;
+  text-align: center;
+  text-decoration: none;
+  color: black;
+}
+
+nav a:visited {
+  color: black;
+}
+
+nav a:hover {
+  background-color: black;
+  border: none;
+  outline: 6px solid black;
+  color: white;
+}
+
+/* Categories */
+
+.categories {
+  list-style-type: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1em;
+  padding: 2em;
+}
+
+.categories li {
+  text-align: center;
+  border: 1px solid;
+  padding: 1em;
+}
+
+.categories a {
+  text-decoration: none;
+  color: black;
+}
+
+.categories a:hover {
+  background-color: black;
+  outline: 6px solid black;
+  color: white;
+}
+
+.categories a:hover li {
+  border: none;
+}
+
+/* Category */
+
+.category {
+  padding: 2em;
+}
+
+.delete-category,
+.delete-part {
+  background-color: red;
+  color: white;
+  border: 1px solid black;
+  padding: 0.4em;
+  border-radius: 0.5em;
+  font-size: 1.2em;
+  margin-top: 0.8em;
+  margin-bottom: 0.2em;
+}
+
+.delete-category:hover,
+.delete-part:hover {
+  cursor: pointer;
+  background-color: rgb(190, 0, 0);
+}
+
+.parts {
+  margin-top: 2em;
+  margin-bottom: 2em;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1em;
+}
+
+.parts .inner-part {
+  border: 1px solid;
+  padding: 1em;
+  display: flex;
+  flex-direction: column;
+}
+
+.parts a {
+  text-decoration: none;
+  color: black;
+}
+
+.parts a:hover .inner-part {
+  outline: 6px solid black;
+}
+
+.update-part,
+.add-part {
+  display: block;
+  color: black;
+}
+
+.update-part:hover,
+.add-part:hover {
+  font-weight: bold;
+}
+
+.inner-part h4 {
+  margin-top: 0;
+}
+
+/* Part */
+
+.individual-part {
+  padding: 2em;
+}
+
+.part-price,
+.part-makes {
+  display: block;
+  margin-top: 0.3em;
+}
+
+/* Forms */
+
+.new-category-form,
+.update-category-form,
+.part-form {
+  padding: 2em;
+  display: grid;
+  justify-content: center;
+}
+
+.part-form form {
+  width: 50%;
+}
+
+.new-category-form form,
+.update-category-form form,
+.part-form form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2em 0;
+  place-self: center;
+}
+
+.new-category-form form button,
+.update-category-form form button,
+.part-form form button {
+  grid-column: 1 / 3;
+  margin: 2em 8em;
+}
+
+.part-form form button {
+  width: 10em;
+  place-self: center;
+}
+
+.part-form form fieldset {
+  grid-column: 1 / 3;
+}
+
+/* Form Errors */
+
+.form-error-container {
+  display: grid;
+  justify-content: center;
+}
+
+.form-error-list {
+  list-style-type: none;
+  border: 1px solid red;
+  display: inline-block;
+  padding: 2em;
+}
+
+.form-error-list h2 {
+  margin-top: 0;
+}
+
+/* Page Errors */
+
+.error {
+  display: grid;
+  justify-content: center;
+}
+
+.error * {
+  text-align: center;
+}
+
+.error .error-status {
+  font-size: 3em;
+}
+
+.error .error-message {
+  font-size: 2em;
+}

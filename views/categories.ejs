@@ -1,5 +1,5 @@
-<ul>
+<ul class="categories">
   <% data.categories.forEach(function(category) { %>
-  <li><a href="<%= category.link %>"><%= category.name %></a></li>
+  <a href="<%= category.link %>"><li><%= category.name %></li></a>
   <% }); %>
 </ul>

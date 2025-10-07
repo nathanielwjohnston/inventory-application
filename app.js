@@ -17,6 +17,7 @@ app.use("/categories", categoriesRouter);
 app.use("/parts", partsRouter);
 // 404 handler
 app.use((req, res, next) => {
+  console.log(req.originalUrl);
   next(new CustomNotFoundError("No page found"));
 });
 
