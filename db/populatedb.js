@@ -3,10 +3,6 @@
 require("dotenv").config();
 const { Client } = require("pg");
 
-// TODO: This still needs double checked
-// TODO: Would like to use console args to switch
-// between populating for local and db envs
-
 // ON DELETE SET DEFAULT: means that the user really needs to
 // set a category when adding a part, but if that category gets deleted
 // the part will gain the 'unspecified' category.

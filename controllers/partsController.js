@@ -222,9 +222,6 @@ async function partGet(req, res) {
 
   const updateLink = `/parts/update?part=${partId}`;
 
-  // TODO: template now probably broken by changes to part query
-  // Same in categoryController probably for searching for part by category
-
   res.render("template", {
     page: "part",
     title: part.ref,

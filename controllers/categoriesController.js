@@ -161,7 +161,9 @@ async function deleteCategory(req, res) {
 
   // Check category exists
   const categories = await db.getCategories();
-  const category = categories.find((category) => category.id === categoryId);
+  const category = categories.find(
+    (category) => parseInt(category.id) === parseInt(categoryId)
+  );
 
   if (!category) {
     throw new CustomNotFoundError("Category not found");

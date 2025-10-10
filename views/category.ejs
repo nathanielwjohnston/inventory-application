@@ -15,8 +15,9 @@
       Delete Category
     </button>
   </form>
+  <% } %>
   <div class="parts">
-    <% } %> <% for (let part of data.parts) { %>
+    <% for (let part of data.parts) { %>
     <div class="part">
       <a href="/parts/<%= part.id %>">
         <div class="inner-part">
